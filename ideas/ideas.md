@@ -2164,3 +2164,9 @@ The account menu shows API Key to everyone signed in, and the API Key page, its 
 Result: PR #276 — merged as 1fba076, deployed. One rule in `api-keys.ts` (status confirmed or revoke_pending, and `profile_completeness` not Incomplete — the field the Admin badge reads, which also requires a confirmed email) now drives the account-menu item, the API Key page, the Generate/Regenerate action and `authenticateApiKey`, so `/api/me`, `/api/members` and `/api/tracks/<slug>/members` answer 401 for a non-qualifying owner's key. Such a key stays stored and works again if its owner qualifies again. At deploy all 3 personal keys belonged to confirmed contributors with a Full Profile.
 Task: https://github.com/cfabric/fabric-pass/issues/275
 By: vzhuman · 2026-11-24
+
+## [TAKEN] [vzhuman] IDEA-172 — Banner inviting people to the Istanbul workshop
+
+Idea: Bring back IDEA-161's strip above the header on every page of Pass, now for the Istanbul workshop (5–9 December 2026), linking to its week schedule at https://talks.cfabric.org/cf-istanbul-2026/week/.
+
+By: vzhuman · 2026-12-04
