@@ -2173,9 +2173,10 @@ Result: PR #278 — merged as 8dbd05e, deployed. The dark strip above the header
 Task: https://github.com/cfabric/fabric-pass/issues/277
 By: vzhuman · 2026-12-04
 
-## [TAKEN] [vzhuman] IDEA-173 — Istanbul workshop banner: dates 5–8 December
+## [DONE] [vzhuman] IDEA-173 — Istanbul workshop banner: dates 5–8 December
 
 Idea: The Istanbul workshop's last day (Wed 9 Dec, "Strategic") was dropped, so IDEA-172's banner should say 5–8 December instead of 5–9.
 
-By: vzhuman · 2026-12-05
+Result: PR #280 — merged as 4a9e35e, deployed. The banner reads "Workshop in Istanbul, 5–8 December — week schedule →"; link unchanged.
 Task: https://github.com/cfabric/fabric-pass/issues/279
+By: vzhuman · 2026-12-05
