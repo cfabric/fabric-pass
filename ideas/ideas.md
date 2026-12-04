@@ -2178,3 +2178,4 @@ By: vzhuman · 2026-12-04
 Idea: The Istanbul workshop's last day (Wed 9 Dec, "Strategic") was dropped, so IDEA-172's banner should say 5–8 December instead of 5–9.
 
 By: vzhuman · 2026-12-05
+Task: https://github.com/cfabric/fabric-pass/issues/279
