@@ -2172,3 +2172,9 @@ Idea: Bring back IDEA-161's strip above the header on every page of Pass, now fo
 Result: PR #278 — merged as 8dbd05e, deployed. The dark strip above the header on every page links "Workshop in Istanbul, 5–9 December — week schedule →" to https://talks.cfabric.org/cf-istanbul-2026/week/; `src/app/workshop-banner.tsx`, rendered from `layout.tsx`.
 Task: https://github.com/cfabric/fabric-pass/issues/277
 By: vzhuman · 2026-12-04
+
+## [TAKEN] [vzhuman] IDEA-173 — Istanbul workshop banner: dates 5–8 December
+
+Idea: The Istanbul workshop's last day (Wed 9 Dec, "Strategic") was dropped, so IDEA-172's banner should say 5–8 December instead of 5–9.
+
+By: vzhuman · 2026-12-05
