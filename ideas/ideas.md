@@ -2169,4 +2169,5 @@ By: vzhuman · 2026-11-24
 
 Idea: Bring back IDEA-161's strip above the header on every page of Pass, now for the Istanbul workshop (5–9 December 2026), linking to its week schedule at https://talks.cfabric.org/cf-istanbul-2026/week/.
 
+Task: https://github.com/cfabric/fabric-pass/issues/277
 By: vzhuman · 2026-12-04
