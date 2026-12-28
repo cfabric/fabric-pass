@@ -73,9 +73,6 @@ test('IDEA-165 — syncs the events list from the same file, reporting bad event
         '    starts_on: 2026-10-16',
         '    ends_on: 2026-10-21',
         '    place: Sofia',
-        '    recordings:',
-        '      - label: 16 Oct',
-        '        url: https://example.com/rec/1',
         '  - title: No dates',
         '',
       ].join('\n'),
@@ -87,5 +84,5 @@ test('IDEA-165 — syncs the events list from the same file, reporting bad event
 
   const events = await listEvents()
   expect(events).toHaveLength(1)
-  expect(events[0]).toMatchObject({ title: 'Workshop #2', place: 'Sofia', recordings: [{ label: '16 Oct' }] })
+  expect(events[0]).toMatchObject({ title: 'Workshop #2', place: 'Sofia' })
 })

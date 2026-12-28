@@ -249,7 +249,7 @@ Each row has a `scope` (either `"community"`, or a track's `slug`) and a `catego
 
 ### Events
 
-IDEA-165's Events section on Home is fed from the same file: an `events:` list next to `artifact_links:` in `pass/artifact-links.yaml`, synced by the same `POST /internal/artifact-links/sync` call into the `events` table (`migrations/041_events.sql`) — no secret or shim workflow of its own. It lives in cf-internal rather than here because recording links carry meeting passcodes and this repository is public. Same full replace on every sync; an event with any bad field (no title, an impossible or reversed date range, a non-http(s) URL) is skipped and counted, never half-imported.
+The Events page (`/events`, IDEA-174; first a section on Home, IDEA-165) is fed from the same file: an `events:` list next to `artifact_links:` in `pass/artifact-links.yaml`, synced by the same `POST /internal/artifact-links/sync` call into the `events` table (`migrations/041_events.sql`) — no secret or shim workflow of its own. Same full replace on every sync; an event with any bad field (no title, an impossible or reversed date range, a non-http(s) URL) is skipped and counted, never half-imported.
 
 ```yaml
 events:
@@ -258,12 +258,11 @@ events:
     ends_on: 2026-10-21
     place: Sofia                # optional
     agenda_url: https://…       # optional
-    recordings:                 # optional, shown in this order
-      - label: 16 Oct
-        url: https://…
 ```
 
-Events are shown only to a contributor who counts as Contributor (`confirmed` or `revoke_pending`) — not to a signed-in Stranger (`draft`), who otherwise sees the same Home. `src/app/page.tsx` doesn't query events at all for a Stranger, so the links never reach their page.
+Recordings are not linked: their links carry meeting passcodes, so a past event shows "Available by request" with a link to the community Discord server instead.
+
+Events are shown only to a contributor who counts as Contributor (`confirmed` or `revoke_pending`) — not to a signed-in Stranger (`draft`), who otherwise sees the same Home without the Events tile, and gets a message instead of the list at `/events`.
 
 ## Track pages
 

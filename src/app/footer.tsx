@@ -1,3 +1,4 @@
+import { DISCORD_SERVER_URL } from './community-links'
 import { DropletStatus } from './droplet-status'
 
 /** Always shown, full page width like the header — see globals.css's
@@ -20,7 +21,7 @@ export async function Footer({ isAdmin }: { isAdmin: boolean }) {
             <a href="https://github.com/constructorfabric">GitHub →</a>
           </li>
           <li>
-            <a href="https://discord.gg/QWHtHGgEdq">Discord →</a>
+            <a href={DISCORD_SERVER_URL}>Discord →</a>
           </li>
         </ul>
         <p className="footer-copyright">© 2026 Constructor Fabric Foundation</p>

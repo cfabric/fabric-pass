@@ -36,7 +36,6 @@ const eventRowSchema = z
     ends_on: daySchema,
     place: z.string().min(1).optional(),
     agenda_url: webUrlSchema.optional(),
-    recordings: z.array(z.object({ label: z.string().min(1), url: webUrlSchema })).default([]),
   })
   .refine((event) => event.ends_on >= event.starts_on)
 
@@ -75,8 +74,8 @@ export function parseArtifactLinksYaml(content: string): {
   }
 
   // IDEA-165 — same drop-don't-throw treatment for events: a whole event
-  // with any bad field (a missing title, an impossible day, a recording
-  // without a url) is skipped, never half-imported.
+  // with any bad field (a missing title, an impossible day, a
+  // non-http(s) agenda) is skipped, never half-imported.
   const events: EventSync[] = []
   let invalidEventCount = 0
   for (const raw of parsed.events) {
@@ -91,7 +90,6 @@ export function parseArtifactLinksYaml(content: string): {
       endsOn: row.data.ends_on,
       place: row.data.place,
       agendaUrl: row.data.agenda_url,
-      recordings: row.data.recordings,
     })
   }
 
