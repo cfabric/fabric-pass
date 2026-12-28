@@ -44,9 +44,9 @@ export function canUseApiKey(contributor: Pick<Contributor, 'status' | 'profileC
 /** The API Key page's and the Generate/Regenerate action's explanation, so
  * the two say the same thing. */
 export const API_KEY_INELIGIBILITY_MESSAGES: Record<ApiKeyIneligibility, string> = {
-  'not-approved': "A personal API key is only available to approved contributors. Your account hasn't been approved yet.",
+  'not-approved': "A Pass API key is only available to approved contributors. Your account hasn't been approved yet.",
   'incomplete-profile':
-    'A personal API key is only available once your profile is complete: Full Name, Email, Company and Discord filled in, and your email confirmed.',
+    'A Pass API key is only available once your profile is complete: Full Name, Email, Company and Discord filled in, and your email confirmed.',
 }
 
 /** IDEA-119 — how many characters of the generated key are kept as plain

@@ -16,6 +16,7 @@ import {
 } from '@/lib/contributors'
 import { removeGitHubAccess } from '@/lib/github-org'
 import { inviteConfirmedContributor } from '@/lib/invites'
+import { reconcileModelAccess } from '@/lib/model-access'
 import { isAdmin } from '@/lib/roles'
 import { getSession } from '@/lib/session'
 
@@ -27,6 +28,9 @@ export interface SetStatusResult {
    * Admin"/"session outlived its row", both folded into "Not authorized." —
    * those aren't fixed by signing in again the way a missing session is. */
   reauthRequired?: boolean
+  /** IDEA-175 — set by an approved revoke: whether the Members page has to
+   * say that the model key isn't confirmed as stopped yet. */
+  modelKeyNotStopped?: boolean
 }
 
 /** IDEA-071 — which starting status each target status is reachable from,
@@ -40,6 +44,8 @@ const ALLOWED_STATUS_TRANSITION_FROM: Record<'confirmed' | 'blocked', Contributo
   confirmed: ['draft', 'blocked'],
   blocked: ['draft'],
 }
+
+const MODEL_KEY_RETRY = 'Pass tries again every minute.'
 
 /**
  * IDEA-012's Confirm/Ignore. Re-checks the caller is actually an Admin
@@ -69,6 +75,10 @@ export async function setContributorStatusAction(githubId: string, status: 'conf
     return { ok: false, message: 'Could not update this contributor right now. Please try again in a moment.' }
   }
 
+  // IDEA-175 — best-effort too: somebody confirmed again gets their model key
+  // back. Ignoring changes nothing: a Stranger may not have a key either.
+  const modelKey = status === 'confirmed' ? await reconcileModelAccess(githubId) : 'none'
+
   // IDEA-022 — logged after the write succeeds, never before: a logging
   // failure must not read as if the Confirm/Ignore itself failed.
   await logAdminAction({
@@ -84,7 +94,9 @@ export async function setContributorStatusAction(githubId: string, status: 'conf
     if (confirmed) await inviteConfirmedContributor(confirmed)
   }
 
-  return { ok: true }
+  return modelKey === 'failed'
+    ? { ok: true, message: `Confirmed, but their model key could not be given back yet. ${MODEL_KEY_RETRY}` }
+    : { ok: true }
 }
 
 /**
@@ -152,6 +164,9 @@ export async function approveRevokeAction(githubId: string): Promise<SetStatusRe
     return { ok: false, message: 'Could not approve this revoke right now. Please try again in a moment.' }
   }
 
+  // IDEA-175 — suspends the model key, before the slower GitHub calls.
+  const modelKey = await reconcileModelAccess(githubId)
+
   // IDEA-071 — best-effort, after the decision persists but before it's
   // logged: the audit entry records whether GitHub access actually came off,
   // not just that the decision was made. IDEA-168 — removeGitHubAccess
@@ -169,12 +184,26 @@ export async function approveRevokeAction(githubId: string): Promise<SetStatusRe
     actorGithubId: caller.githubId,
     action: 'revoke_approved',
     targetGithubId: githubId,
-    details: { reason: target.revokeReason, requestedBy: target.revokeRequestedByGithubId, githubAccessRemoved },
+    details: {
+      reason: target.revokeReason,
+      requestedBy: target.revokeRequestedByGithubId,
+      githubAccessRemoved,
+      modelKey: modelKey === 'none' ? undefined : modelKey,
+    },
   })
 
-  return githubAccessRemoved === false
-    ? { ok: true, message: 'Revoked, but GitHub access could not be removed automatically — remove it manually.' }
-    : { ok: true }
+  const problems: string[] = []
+  if (githubAccessRemoved === false) {
+    problems.push('Revoked, but GitHub access could not be removed automatically — remove it manually.')
+  }
+  if (modelKey === 'failed') {
+    problems.push(`${problems.length ? 'Their' : 'Revoked, but their'} model key could not be stopped yet. ${MODEL_KEY_RETRY}`)
+  }
+  return {
+    ok: true,
+    ...(modelKey === 'failed' || modelKey === 'accepted' ? { modelKeyNotStopped: true } : {}),
+    ...(problems.length ? { message: problems.join(' ') } : {}),
+  }
 }
 
 /**

@@ -133,8 +133,9 @@ The test suite runs against `contributor_registry_test`, using the credentials a
 | `DO_API_TOKEN`, `DO_DROPLET_ID` | **Optional** — a read-only DigitalOcean API token and the production droplet's numeric id, see [Droplet status](#droplet-status). With both unset, the Admin-only footer status section doesn't render at all — setting just one of the two fails env validation at boot |
 | `GITHUB_ORG_TOKEN` | **Optional**, independent of `DISCORD_BOT_TOKEN` below — an `admin:org`-scoped GitHub token, see [Auto-invite and track access](#auto-invite-and-track-access). With it unset, GitHub org invites and team adds silently no-op and log why |
 | `DISCORD_BOT_TOKEN` | **Optional**, independent of `GITHUB_ORG_TOKEN` above — a Discord bot token with `Manage Roles` in the target guild, see [Auto-invite and track access](#auto-invite-and-track-access). With it unset, Discord role grants silently no-op and log why |
+| `MODEL_KEY_SERVICE_URL`, `MODEL_KEY_SERVICE_API_SECRET` | **Optional** — the address of model-key-service (`https://`, except on localhost), which issues the keys for Constructor Models, and this app's API secret there. With both unset there is no Constructor Models page (`/models` responds 404) and no menu item; setting just one of the two fails env validation at boot |
 
-The fourteen above `RESEND_*` are required, not just for running the app: `src/lib/env.ts` validates the whole environment at import, and `next build` imports every route module while collecting page data, so `pnpm build` fails before it reaches any provider if even one variable is unset. Placeholder values satisfy this — the build never contacts a provider. `RESEND_*`, `LINKEDIN_CLIENT_ID`/`LINKEDIN_CLIENT_SECRET`, `GITLAB_CLIENT_ID`/`GITLAB_CLIENT_SECRET`, `ROOT_GITHUB_ID`, `DO_API_TOKEN`/`DO_DROPLET_ID`, and `GITHUB_ORG_TOKEN`/`DISCORD_BOT_TOKEN` are the exceptions, deliberately: this app needs to keep booting in an environment where email, LinkedIn, GitLab, a root user, droplet monitoring, or the auto-invite feature hasn't been configured yet. Any of them can also be left blank (`KEY=`, the way `.env.example` ships them): a blank value counts as unset, so a half-filled pair such as a set `GITLAB_CLIENT_ID` with a blank `GITLAB_CLIENT_SECRET` still fails validation at boot.
+The fourteen above `RESEND_*` are required, not just for running the app: `src/lib/env.ts` validates the whole environment at import, and `next build` imports every route module while collecting page data, so `pnpm build` fails before it reaches any provider if even one variable is unset. Placeholder values satisfy this — the build never contacts a provider. `RESEND_*`, `LINKEDIN_CLIENT_ID`/`LINKEDIN_CLIENT_SECRET`, `GITLAB_CLIENT_ID`/`GITLAB_CLIENT_SECRET`, `ROOT_GITHUB_ID`, `DO_API_TOKEN`/`DO_DROPLET_ID`, `GITHUB_ORG_TOKEN`/`DISCORD_BOT_TOKEN`, and `MODEL_KEY_SERVICE_URL`/`MODEL_KEY_SERVICE_API_SECRET` are the exceptions, deliberately: this app needs to keep booting in an environment where email, LinkedIn, GitLab, a root user, droplet monitoring, the auto-invite feature, or Constructor Models hasn't been configured yet. Any of them can also be left blank (`KEY=`, the way `.env.example` ships them): a blank value counts as unset, so a half-filled pair such as a set `GITLAB_CLIENT_ID` with a blank `GITLAB_CLIENT_SECRET` still fails validation at boot.
 
 ## Registering the OAuth applications
 
@@ -303,6 +304,24 @@ Each half is independently gated on its own `pass/config.yaml` value being prese
 `contributors.github_org_invited_at`/`discord_invited_at` (`migrations/019_invite_tracking.sql`) and `track_members.github_team_added_at`/`discord_role_added_at` (`migrations/020_track_team_role.sql`) are stamped on attempt, not just success, backing a 15-minute Re-invite/Re-add cooldown on the Admin table and the track membership review page respectively — clicking again before the cooldown elapses is disabled client-side, though the underlying server action doesn't re-enforce it (re-running it early is harmless, just a duplicate send).
 
 A track's `github_team` (a slug) and `discord_role_id` (Discord's numeric snowflake) are both optional fields on `pass/tracks.yaml` — a track with neither configured never triggers a grant at all, and the review page shows a plain member list instead of the Re-add-capable tile layout.
+
+## Constructor Models
+
+IDEA-175 — an approved contributor (the same rule as the Pass API key, except that an alias account can't) opens **Constructor Models** (`/models`) from the account menu and enables access to AI models. model-key-service, a separate service, issues the key and keeps the limits and the usage; this app asks it each time the page is opened. The key is shown once, right after it is made or replaced, and is never stored or logged here.
+
+model-key-service knows a person by `github:<github_id>`. The confirmed email goes along when a key is made and when the page is opened, for that service's admins to read. `model_access` (`migrations/044_model_access.sql`) holds one row per contributor who asked for a key: their `github_id` and when it was asked for, shown, replaced and suspended. It has no key and no email.
+
+A contributor who is no longer approved, or whose account becomes an alias, has their access suspended, and gets it back with the same key when they are approved again (`src/lib/model-access.ts`):
+
+- It follows the Admin page's Confirm and Approve Revoking at once, and a change in the registry file within a minute: every minute the app itself does what isn't done yet, including what failed or isn't confirmed (`src/instrumentation.ts` starts the timer with the server). Nothing has to be set up for it.
+- A key counts as stopped only when model-key-service says that it is. Until then the Members page shows "Model key revocation in progress" on that person, and Approve Revoking warns if the service didn't accept the request.
+- Keys that are enabled, replaced, stopped and restored are in the audit log.
+- It never lifts a suspension that was made in model-key-service itself.
+
+To replace `MODEL_KEY_SERVICE_API_SECRET`:
+
+1. Ask an admin of model-key-service for a new secret. The old one stops at once.
+2. Put it in the server's settings and restart the app. Until then the page can't reach the service; contributors' keys keep working.
 
 ## Email confirmation
 

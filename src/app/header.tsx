@@ -7,6 +7,7 @@ interface Props {
     isAdmin: boolean
     isTrackAdmin: boolean
     canUseApiKey: boolean
+    canUseModels: boolean
     rank: AccountRank
   } | null
 }
@@ -40,6 +41,7 @@ export function Header({ user }: Props) {
             isAdmin={user.isAdmin}
             isTrackAdmin={user.isTrackAdmin}
             canUseApiKey={user.canUseApiKey}
+            canUseModels={user.canUseModels}
             rank={user.rank}
           />
         ) : null}

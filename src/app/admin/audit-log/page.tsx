@@ -29,6 +29,18 @@ const ACTION_LABELS: Record<AdminActionType, string> = {
   decline_nomination: 'Declined leader nomination',
   change_leader_profile: 'Changed leader profile',
   demote_leader: 'Demoted leader to Maintainer',
+  model_key_enabled: 'Enabled Constructor Models (new key)',
+  model_key_replaced: 'Replaced model key',
+  model_key_stopped: 'Stopped model key (no longer approved)',
+  model_key_restored: 'Restored model key (approved again)',
+}
+
+/** IDEA-175 — `details.modelKey` of an approved revoke, absent when there was
+ * no key: model-access.ts's ModelKeyOutcome. */
+const MODEL_KEY_OUTCOME_LABELS: Record<string, string> = {
+  stopped: 'stopped',
+  accepted: 'being stopped',
+  failed: 'could not be stopped yet',
 }
 
 /** IDEA-146 — `details.field` is 'name' today, the only admin-editable
@@ -96,7 +108,8 @@ export default async function AuditLogPage() {
       <h2>Audit log</h2>
       <p className="subtitle">
         Every Confirm/Ignore, Accept/Reject, Remove, Promote/Demote, and Revoke decision made through this app, plus
-        Full Name corrections and the automatic Governance approvals and revocations the app makes on its own.
+        Full Name corrections, keys for Constructor Models, and the automatic Governance approvals and revocations the app
+        makes on its own.
       </p>
       {actions.length === 0 ? (
         <p className="search-empty">No actions recorded yet.</p>
@@ -116,6 +129,10 @@ export default async function AuditLogPage() {
                     <span className="admin-tile-property">{formatProfileFieldChange(entry.details)}</span>
                   ) : entry.action === 'appoint_leader' || entry.action === 'change_leader_profile' ? (
                     <span className="admin-tile-property">{formatLeaderActionDetails(entry.action, entry.details)}</span>
+                  ) : entry.action === 'revoke_approved' && typeof entry.details.modelKey === 'string' ? (
+                    <span className="admin-tile-property">
+                      Model key: {MODEL_KEY_OUTCOME_LABELS[entry.details.modelKey] ?? entry.details.modelKey}
+                    </span>
                   ) : null}
                   <span className="admin-tile-property">{entry.createdAt.toLocaleString()}</span>
                 </div>
