@@ -2195,3 +2195,17 @@ Event data stays in cf-internal's `pass/artifact-links.yaml`; Workshop #3 is add
 Result: PR #282 — merged as 491b289, deployed; event data in cf-internal PR #32, merged as e90af30 and synced to production: 2 events, 0 skipped. The `events.recordings` column is left in place, unused.
 Task: https://github.com/cfabric/fabric-pass/issues/281
 By: vzhuman · 2026-12-28
+
+## [TAKEN] [sstimsu] IDEA-175 — Constructor Models page: personal model key, limits and usage
+
+Idea:
+A Constructor Models page in Pass, where an approved contributor with a complete profile can enable access to Constructor Models and get a personal model key.
+
+Expected outcome:
+- The contributor enables access on the page and gets a personal model key, shown once and masked afterwards.
+- The page shows the available models, the monthly limit and the remaining tokens.
+
+Notes:
+Pass's server gets the keys from SMGR. The implementation comes as a pull request from a fork.
+
+By: sstimsu · 2026-12-28
