@@ -2192,4 +2192,5 @@ No page shows the workshop banner. Home has an Events tile leading to /events, w
 Notes:
 Event data stays in cf-internal's `pass/artifact-links.yaml`; Workshop #3 is added and Workshop #2's recording links are removed there. Events stay visible to confirmed contributors only, as in IDEA-165.
 
+Task: https://github.com/cfabric/fabric-pass/issues/281
 By: vzhuman · 2026-12-28
