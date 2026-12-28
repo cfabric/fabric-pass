@@ -2208,4 +2208,5 @@ Expected outcome:
 Notes:
 Pass's server gets the keys from SMGR. The implementation comes as a pull request from a fork.
 
+Task: https://github.com/cfabric/fabric-pass/issues/283
 By: sstimsu · 2026-12-28
