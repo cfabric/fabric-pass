@@ -2180,3 +2180,16 @@ Idea: The Istanbul workshop's last day (Wed 9 Dec, "Strategic") was dropped, so 
 Result: PR #280 — merged as 4a9e35e, deployed. The banner reads "Workshop in Istanbul, 5–8 December — week schedule →"; link unchanged.
 Task: https://github.com/cfabric/fabric-pass/issues/279
 By: vzhuman · 2026-12-05
+
+## [TAKEN] [vzhuman] IDEA-174 — Events tile and page, with Workshop #3; Istanbul banner removed
+
+Idea:
+The Istanbul workshop is over: take down the IDEA-172 banner and list it as Workshop #3 next to Workshop #2. Events move off Home into a tile like Numbers and Courses, opening an Events page with one tile per workshop.
+
+Expected outcome:
+No page shows the workshop banner. Home has an Events tile leading to /events, which shows Workshop #3 and Workshop #2 with dates, place and agenda. Recordings are no longer linked for either: a past event says "Available by request", linking to the community Discord server.
+
+Notes:
+Event data stays in cf-internal's `pass/artifact-links.yaml`; Workshop #3 is added and Workshop #2's recording links are removed there. Events stay visible to confirmed contributors only, as in IDEA-165.
+
+By: vzhuman · 2026-12-28
