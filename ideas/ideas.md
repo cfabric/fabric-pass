@@ -2204,6 +2204,7 @@ A Constructor Models page in Pass, where an approved contributor with a complete
 Expected outcome:
 - The contributor enables access on the page and gets a personal model key, shown once and masked afterwards.
 - The page shows the available models, the monthly limit and the remaining tokens.
+- The existing "API Key" menu item and page title read "Pass API Key", so the two keys are not mixed up.
 
 Notes:
 Pass's server gets the keys from SMGR. The implementation comes as a pull request from a fork.
