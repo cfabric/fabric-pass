@@ -101,7 +101,7 @@ test.each(['draft', 'blocked', 'revoked'])('refuses a %s account, and stores no 
 
   expect(result).toEqual({
     ok: false,
-    message: "A personal API key is only available to approved contributors. Your account hasn't been approved yet.",
+    message: "A Pass API key is only available to approved contributors. Your account hasn't been approved yet.",
   })
   expect(await storedKeyCount()).toBe(0)
 })

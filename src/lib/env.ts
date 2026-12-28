@@ -6,6 +6,14 @@ import { z } from 'zod'
 // line as `''`, not undefined — so a bare `.min(1).optional()` would reject the
 // documented default at boot.
 const blankAsUnset = (value: unknown) => (value === '' ? undefined : value)
+
+/** Encrypted, or on this very machine (local development). */
+function isSecretSafe(address: string): boolean {
+  if (!URL.canParse(address)) return true // z.url() reports that one
+  const { protocol, hostname } = new URL(address)
+  return protocol === 'https:' || (protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(hostname))
+}
+
 const optionalString = () => z.preprocess(blankAsUnset, z.string().min(1).optional())
 
 // Exported so tests can exercise the refinement below (see env.test.ts)
@@ -90,6 +98,14 @@ export const envSchema = z
     // reason whichever of these is unset.
     GITHUB_ORG_TOKEN: optionalString(),
     DISCORD_BOT_TOKEN: optionalString(),
+    // IDEA-175 — optional: with both unset there is no Constructor Models
+    // page and nothing calls model-key-service. See lib/model-key-service.ts.
+    // The secret goes to that address with every call, hence https.
+    MODEL_KEY_SERVICE_URL: z.preprocess(
+      blankAsUnset,
+      z.url().refine(isSecretSafe, 'MODEL_KEY_SERVICE_URL must begin with https:// (http:// only on localhost)').optional(),
+    ),
+    MODEL_KEY_SERVICE_API_SECRET: optionalString(),
   })
   .refine((data) => Boolean(data.LINKEDIN_CLIENT_ID) === Boolean(data.LINKEDIN_CLIENT_SECRET), {
     // Independently optional fields would otherwise let exactly one of the
@@ -108,6 +124,10 @@ export const envSchema = z
   .refine((data) => Boolean(data.DO_API_TOKEN) === Boolean(data.DO_DROPLET_ID), {
     message: 'DO_API_TOKEN and DO_DROPLET_ID must both be set, or both left unset',
     path: ['DO_API_TOKEN'],
+  })
+  .refine((data) => Boolean(data.MODEL_KEY_SERVICE_URL) === Boolean(data.MODEL_KEY_SERVICE_API_SECRET), {
+    message: 'MODEL_KEY_SERVICE_URL and MODEL_KEY_SERVICE_API_SECRET must both be set, or both left unset',
+    path: ['MODEL_KEY_SERVICE_URL'],
   })
 
 export const env = envSchema.parse(process.env)

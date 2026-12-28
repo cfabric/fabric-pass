@@ -33,7 +33,7 @@ export default async function ApiKeyPage() {
   if (ineligibility) {
     return (
       <>
-        <PageHeader title="API Key" breadcrumb={[HOME_BREADCRUMB]} />
+        <PageHeader title="Pass API Key" breadcrumb={[HOME_BREADCRUMB]} />
         <p className="subtitle">{API_KEY_INELIGIBILITY_MESSAGES[ineligibility]}</p>
         {ineligibility === 'incomplete-profile' ? (
           <p>
@@ -48,9 +48,9 @@ export default async function ApiKeyPage() {
 
   return (
     <>
-      <PageHeader title="API Key" breadcrumb={[HOME_BREADCRUMB]} />
+      <PageHeader title="Pass API Key" breadcrumb={[HOME_BREADCRUMB]} />
       <p className="subtitle">
-        A personal API key authenticates requests to pass.cfabric.org/api on your behalf. Keep it secret — anyone
+        A Pass API key authenticates requests to pass.cfabric.org/api on your behalf. Keep it secret — anyone
         with it can act as you within its access.
       </p>
       <ApiKeyView

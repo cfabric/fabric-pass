@@ -1,5 +1,6 @@
 import { findByGithubId, listConfirmedContributorEmails, listContributorProfileHashes, listContributorsForRegistry } from '@/lib/contributors'
 import { isAdmin } from '@/lib/roles'
+import { listModelKeysNotStopped } from '@/lib/model-access'
 import { getSession } from '@/lib/session'
 import { HOME_BREADCRUMB } from '@/app/breadcrumb'
 import { CopyEmailListButton } from '@/app/copy-email-list-button'
@@ -32,6 +33,7 @@ export default async function AdminPage() {
   const contributors = await listContributorsForRegistry()
   const confirmedEmails = await listConfirmedContributorEmails()
   const profileHashByGithubId = await listContributorProfileHashes()
+  const modelKeysNotStopped = await listModelKeysNotStopped()
 
   // IDEA-071 — the revoke requester is always another contributor already
   // in this same list, so their login resolves from a local map instead of
@@ -74,6 +76,7 @@ export default async function AdminPage() {
       revokeRequestedByGithubId: c.revokeRequestedByGithubId ?? null,
       revokeRequestedByLogin: c.revokeRequestedByGithubId ? (loginByGithubId.get(c.revokeRequestedByGithubId) ?? null) : null,
       revokeReason: c.revokeReason ?? null,
+      modelKeyNotStopped: modelKeysNotStopped.has(c.githubId),
     })),
   )
 

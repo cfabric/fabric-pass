@@ -92,6 +92,9 @@ interface AdminContributorRow {
   revokeRequestedByGithubId: string | null
   revokeRequestedByLogin: string | null
   revokeReason: string | null
+  /** IDEA-175 — may not have a key for Constructor Models, but has one that
+   * isn't confirmed as stopped. */
+  modelKeyNotStopped: boolean
 }
 
 /** IDEA-041's Re-invite cooldown, decided this session — see ideas.md. */
@@ -357,7 +360,15 @@ export function AdminContributorTable({
       setReauthRequired(Boolean(result.reauthRequired))
       return
     }
-    setRows((current) => current.map((row) => (row.githubId === githubId ? { ...row, status } : row)))
+    // A success can come with a warning too.
+    setMessage(result.message)
+    setRows((current) =>
+      current.map((row) =>
+        row.githubId === githubId
+          ? { ...row, status, modelKeyNotStopped: status === 'confirmed' ? false : row.modelKeyNotStopped }
+          : row,
+      ),
+    )
   }
 
   async function reinvite(githubId: string) {
@@ -435,7 +446,12 @@ export function AdminContributorTable({
       setReauthRequired(Boolean(result.reauthRequired))
       return
     }
-    setRows((current) => current.map((row) => (row.githubId === githubId ? { ...row, status: 'revoked' } : row)))
+    // A success can come with a warning too.
+    setMessage(result.message)
+    const modelKeyNotStopped = Boolean(result.modelKeyNotStopped)
+    setRows((current) =>
+      current.map((row) => (row.githubId === githubId ? { ...row, status: 'revoked', modelKeyNotStopped } : row)),
+    )
   }
 
   async function cancelRevoke(githubId: string) {
@@ -530,6 +546,14 @@ export function AdminContributorTable({
                       title={`Status: ${CONTRIBUTOR_STATUS_LABELS[row.status]} — set by an Admin, not the contributor`}
                     >
                       {CONTRIBUTOR_STATUS_LABELS[row.status]}
+                    </Badge>
+                  ) : null}
+                  {row.modelKeyNotStopped ? (
+                    <Badge
+                      variant="warning"
+                      title="They may not use Constructor Models any more, but their key may still work. Pass tries again every minute."
+                    >
+                      Model key revocation in progress
                     </Badge>
                   ) : null}
                   {/* IDEA-081 — same "open public profile" icon-button

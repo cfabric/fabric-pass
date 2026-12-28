@@ -47,10 +47,19 @@ export type AdminActionType =
   /** IDEA-150 — an Admin demoting a leader back to a Maintainer membership
    * of the track (every profile they held there goes at once). */
   | 'demote_leader'
+  /** IDEA-175 — a contributor making or replacing their own key for
+   * Constructor Models: actor and target are the same person. */
+  | 'model_key_enabled'
+  | 'model_key_replaced'
+  /** IDEA-175 — the app itself, once model-key-service has confirmed it. No
+   * actor, as for 'governance_auto_approve': it follows from a lost or
+   * regained approval, and often from a retry minutes later. */
+  | 'model_key_stopped'
+  | 'model_key_restored'
 
 export interface AdminAction {
   id: string
-  /** Absent for a system-decided action (currently only
+  /** Absent for a system-decided action (such as
    * 'governance_auto_approve') — there's no admin to name. */
   actorGithubId?: string
   actorGithubLogin?: string

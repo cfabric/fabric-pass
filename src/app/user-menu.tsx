@@ -65,6 +65,7 @@ export function UserMenu({
   isAdmin,
   isTrackAdmin,
   canUseApiKey,
+  canUseModels,
   rank,
 }: {
   login: string
@@ -74,6 +75,9 @@ export function UserMenu({
   /** IDEA-171 — an approved contributor whose profile isn't Incomplete
    * (api-keys.ts's canUseApiKey), computed in layout.tsx. */
   canUseApiKey: boolean
+  /** IDEA-175 — the same people, except through an alias account, and only
+   * where Constructor Models are configured. */
+  canUseModels: boolean
   rank: AccountRank
 }) {
   const displayName = name || `@${login}`
@@ -102,7 +106,12 @@ export function UserMenu({
           </DropdownMenuItem>
           {canUseApiKey ? (
             <DropdownMenuItem className="user-menu-item" render={<a href="/api-key" />}>
-              API Key
+              Pass API Key
+            </DropdownMenuItem>
+          ) : null}
+          {canUseModels ? (
+            <DropdownMenuItem className="user-menu-item" render={<a href="/models" />}>
+              Constructor Models
             </DropdownMenuItem>
           ) : null}
           {isTrackAdmin ? (

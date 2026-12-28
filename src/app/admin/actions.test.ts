@@ -41,6 +41,8 @@ const { fakeSession, state } = vi.hoisted(() => ({
     shouldThrow: false,
     loggedActions: [] as unknown[],
     invited: [] as string[],
+    reconciled: [] as { githubId?: string; written: number }[],
+    modelKey: 'none',
     revokeRequests: [] as { githubId: string; requestedBy: string; reason: string }[],
     revokeApprovals: [] as { githubId: string; approvedBy: string }[],
     revokeCancellations: [] as string[],
@@ -74,6 +76,15 @@ vi.mock('@/lib/audit-log', () => ({
 vi.mock('@/lib/invites', () => ({
   inviteConfirmedContributor: async (contributor: { githubId: string }) => {
     state.invited.push(contributor.githubId)
+  },
+}))
+
+// IDEA-175's reconcileModelAccess calls model-key-service. `written` is how many status
+// changes were in the database when it ran.
+vi.mock('@/lib/model-access', () => ({
+  reconcileModelAccess: async (githubId?: string) => {
+    state.reconciled.push({ githubId, written: state.calls.length + state.revokeApprovals.length })
+    return state.modelKey
   },
 }))
 
@@ -149,6 +160,8 @@ beforeEach(() => {
   state.shouldThrow = false
   state.loggedActions = []
   state.invited = []
+  state.reconciled = []
+  state.modelKey = 'none'
   state.revokeRequests = []
   state.revokeApprovals = []
   state.revokeCancellations = []
@@ -184,6 +197,67 @@ test('an Admin can re-confirm an already-Ignored contributor', async () => {
 
   expect(result).toEqual({ ok: true })
   expect(state.calls).toEqual([{ githubId: '2002', status: 'confirmed' }])
+})
+
+// IDEA-175 — the model key follows the status, once it is written.
+test('confirming and approving a revoke bring the model key in line, ignoring does not need to', async () => {
+  await setContributorStatusAction('2002', 'blocked')
+  expect(state.reconciled).toEqual([])
+
+  state.calls = []
+  await setContributorStatusAction('2002', 'confirmed')
+  expect(state.reconciled).toEqual([{ githubId: '2002', written: 1 }])
+
+  state.calls = []
+  state.reconciled = []
+  state.modelKey = 'none'
+  state.target = { ...state.target!, status: 'revoke_pending', revokeRequestedByGithubId: '9009' }
+  await approveRevokeAction('2002')
+  expect(state.reconciled).toEqual([{ githubId: '2002', written: 1 }])
+})
+
+const PENDING = { githubLogin: 'requester', isAdmin: false, status: 'revoke_pending', revokeRequestedByGithubId: '3003' }
+const NOT_STOPPED = 'model key could not be stopped yet. Pass tries again every minute.'
+const GITHUB_KEPT = 'Revoked, but GitHub access could not be removed automatically — remove it manually.'
+
+test.each([
+  ['none', true, { ok: true }, undefined],
+  ['stopped', true, { ok: true }, 'stopped'],
+  // On its way: no warning, but the page says so until it is confirmed.
+  ['accepted', true, { ok: true, modelKeyNotStopped: true }, 'accepted'],
+  ['failed', true, { ok: true, modelKeyNotStopped: true, message: `Revoked, but their ${NOT_STOPPED}` }, 'failed'],
+  ['failed', false, { ok: true, modelKeyNotStopped: true, message: `${GITHUB_KEPT} Their ${NOT_STOPPED}` }, 'failed'],
+  ['stopped', false, { ok: true, message: GITHUB_KEPT }, 'stopped'],
+])('an approved revoke says what became of the model key: %s, GitHub access removed: %s', async (modelKey, removed, result, logged) => {
+  state.target = { ...PENDING, githubId: '2002' }
+  state.appConfig = { githubOrganization: 'constructorfabric' }
+  state.modelKey = modelKey
+  state.orgRemovalSucceeds = removed
+
+  expect(await approveRevokeAction('2002')).toEqual(result)
+  expect(state.loggedActions).toMatchObject([{ action: 'revoke_approved', details: { githubAccessRemoved: removed } }])
+  expect((state.loggedActions[0] as { details: { modelKey?: string } }).details.modelKey).toBe(logged)
+})
+
+test('Confirm warns when the model key could not be given back', async () => {
+  state.modelKey = 'failed'
+  expect(await setContributorStatusAction('2002', 'confirmed')).toEqual({
+    ok: true,
+    message: 'Confirmed, but their model key could not be given back yet. Pass tries again every minute.',
+  })
+  expect(state.invited).toEqual(['2002'])
+  state.modelKey = 'restored'
+  expect(await setContributorStatusAction('2002', 'confirmed')).toEqual({ ok: true })
+})
+
+test('a refused or failed status change leaves the model key alone', async () => {
+  state.shouldThrow = true
+  await setContributorStatusAction('2002', 'confirmed')
+  state.shouldThrowNotRevokePending = true
+  await approveRevokeAction('2002')
+  state.caller = { githubId: '1001', isAdmin: false }
+  await setContributorStatusAction('2002', 'confirmed')
+  expect(state.reconciled).toEqual([])
 })
 
 // IDEA-071 — a confirmed contributor no longer has an Ignore-shaped action

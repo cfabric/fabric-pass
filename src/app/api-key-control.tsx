@@ -24,7 +24,7 @@ export interface RegenerateResult {
 /** Pinned locale/timezone — this is a 'use client' component, so its first
  * render happens server-side too; an unpinned locale/timezone would render
  * one string on the server and another once the browser hydrates. */
-function formatCreatedAt(iso: string): string {
+export function formatCreatedAt(iso: string): string {
   return new Date(iso).toLocaleString('en-US', { timeZone: 'UTC', dateStyle: 'medium', timeStyle: 'short' })
 }
 

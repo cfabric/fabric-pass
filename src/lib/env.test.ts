@@ -85,6 +85,8 @@ const OPTIONAL_KEYS = [
   'DO_DROPLET_ID',
   'GITHUB_ORG_TOKEN',
   'DISCORD_BOT_TOKEN',
+  'MODEL_KEY_SERVICE_URL',
+  'MODEL_KEY_SERVICE_API_SECRET',
 ] as const
 
 test('treats every blank optional variable as unset', () => {
@@ -100,6 +102,7 @@ test.each([
   ['GITLAB_CLIENT_SECRET', 'GITLAB_CLIENT_ID'],
   ['DO_API_TOKEN', 'DO_DROPLET_ID'],
   ['DO_DROPLET_ID', 'DO_API_TOKEN'],
+  ['MODEL_KEY_SERVICE_API_SECRET', 'MODEL_KEY_SERVICE_URL'],
 ])('still rejects %s set with %s left blank', (setKey, blankKey) => {
   expect(() => envSchema.parse({ ...baseEnv, [setKey]: 'value', [blankKey]: '' })).toThrow()
 })
@@ -118,6 +121,35 @@ test('rejects DO_API_TOKEN set without DO_DROPLET_ID', () => {
 
 test('rejects DO_DROPLET_ID set without DO_API_TOKEN', () => {
   expect(() => envSchema.parse({ ...baseEnv, DO_DROPLET_ID: '12345' })).toThrow()
+})
+
+test('parses with both model-key-service settings set', () => {
+  expect(() =>
+    envSchema.parse({ ...baseEnv, MODEL_KEY_SERVICE_URL: 'https://model-key-service.example', MODEL_KEY_SERVICE_API_SECRET: 'model-key-service-secret' }),
+  ).not.toThrow()
+})
+
+test.each([{ MODEL_KEY_SERVICE_URL: 'https://model-key-service.example' }, { MODEL_KEY_SERVICE_API_SECRET: 'model-key-service-secret' }])(
+  'rejects half of the model-key-service pair: %o',
+  (half) => {
+    expect(() => envSchema.parse({ ...baseEnv, ...half })).toThrow(
+      'MODEL_KEY_SERVICE_URL and MODEL_KEY_SERVICE_API_SECRET must both be set, or both left unset',
+    )
+  },
+)
+
+// The secret goes to this address with every call.
+test.each([
+  ['nonsense', false],
+  ['http://model-key-service.example', false],
+  ['http://localhost.example', false],
+  ['ftp://localhost', false],
+  ['https://model-key-service.example', true],
+  ['http://localhost:8099', true],
+  ['http://127.0.0.1:8099', true],
+])('MODEL_KEY_SERVICE_URL %s: %s', (url, accepted) => {
+  const parsed = envSchema.safeParse({ ...baseEnv, MODEL_KEY_SERVICE_URL: url, MODEL_KEY_SERVICE_API_SECRET: 'secret' })
+  expect(parsed.success).toBe(accepted)
 })
 
 test('rejects a missing CONFIG_SYNC_SECRET', () => {
