@@ -69,33 +69,6 @@ main {
   box-sizing: border-box;
 }
 
-/* IDEA-172 (first IDEA-161) — a dark strip above the header, so the invitation reads as a
-   notice rather than part of the brand bar. Same column as the header. */
-.workshop-banner {
-  width: 100%;
-  background: var(--ink);
-  color: var(--ground);
-}
-
-.workshop-banner-inner {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: 0.5rem 1.5rem;
-  box-sizing: border-box;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.workshop-banner a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.workshop-banner a:hover,
-.workshop-banner a:focus-visible {
-  text-decoration: underline;
-}
-
 .site-header-inner {
   display: flex;
   align-items: center;
@@ -233,79 +206,6 @@ main {
   .home-tiles {
     grid-template-columns: 1fr;
   }
-}
-
-/* IDEA-165 — Home's Events section, below the tiles: one bordered card per
-   event, same line and radius as .home-tile so it reads as part of the
-   same dashboard. */
-.home-events {
-  margin-top: 2rem;
-}
-
-.home-events h3 {
-  margin: 0 0 0.75rem;
-}
-
-.home-events-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.home-event {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  padding: 1.1rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-}
-
-.home-event-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.home-event-title {
-  font-weight: 600;
-}
-
-.home-event-badge {
-  padding: 0 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-.home-event-meta,
-.home-event-recordings-label {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.home-event-agenda {
-  align-self: flex-start;
-}
-
-.home-event-recordings {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-top: 0.25rem;
-}
-
-.home-event-recordings ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .footer-copyright {

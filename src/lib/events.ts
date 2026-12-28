@@ -1,21 +1,18 @@
 import { pool } from '@/lib/db'
 
 /**
- * IDEA-165 — community events (a workshop, a meetup) shown on Home to
+ * IDEA-165 — community events (a workshop, a meetup) shown on /events to
  * confirmed contributors only. Owned by the `events:` list in cf-internal's
  * pass/artifact-links.yaml and synced one-way alongside the artifact links
- * themselves (see migrations/041_events.sql for why it lives there and not
- * in this public repository).
+ * themselves (see migrations/041_events.sql).
+ *
+ * IDEA-174 — recordings are no longer read, stored or shown; the table's
+ * `recordings` column stays at its empty default.
  *
  * Dates are calendar days (`YYYY-MM-DD`), not instants — an event "on
  * 16 October" is that day wherever the reader is — so they stay strings end
  * to end and never pass through a `Date` and a time zone.
  */
-export interface EventRecording {
-  label: string
-  url: string
-}
-
 export interface CommunityEvent {
   id: string
   title: string
@@ -23,7 +20,6 @@ export interface CommunityEvent {
   endsOn: string
   place?: string
   agendaUrl?: string
-  recordings: EventRecording[]
 }
 
 export interface EventSync {
@@ -32,7 +28,6 @@ export interface EventSync {
   endsOn: string
   place?: string
   agendaUrl?: string
-  recordings: EventRecording[]
 }
 
 interface EventRow {
@@ -42,7 +37,6 @@ interface EventRow {
   ends_on: string
   place: string | null
   agenda_url: string | null
-  recordings: EventRecording[]
 }
 
 /** Newest first — the event coming up next, or the one that just ended, is
@@ -51,7 +45,7 @@ interface EventRow {
 export async function listEvents(): Promise<CommunityEvent[]> {
   const { rows } = await pool.query<EventRow>(
     `SELECT id, title, to_char(starts_on, 'YYYY-MM-DD') AS starts_on, to_char(ends_on, 'YYYY-MM-DD') AS ends_on,
-            place, agenda_url, recordings
+            place, agenda_url
        FROM events
       ORDER BY starts_on DESC, title`,
   )
@@ -62,13 +56,12 @@ export async function listEvents(): Promise<CommunityEvent[]> {
     endsOn: row.ends_on,
     place: row.place ?? undefined,
     agendaUrl: row.agenda_url ?? undefined,
-    recordings: row.recordings,
   }))
 }
 
 /** File -> DB, full replace in one transaction — the same "the file is the
  * whole set" sync as syncArtifactLinks, so an event deleted from the file
- * disappears from Home on the next push. */
+ * disappears from Pass on the next push. */
 export async function syncEvents(events: EventSync[]): Promise<number> {
   const client = await pool.connect()
   try {
@@ -76,15 +69,8 @@ export async function syncEvents(events: EventSync[]): Promise<number> {
     await client.query('DELETE FROM events')
     for (const event of events) {
       await client.query(
-        'INSERT INTO events (title, starts_on, ends_on, place, agenda_url, recordings) VALUES ($1, $2, $3, $4, $5, $6)',
-        [
-          event.title,
-          event.startsOn,
-          event.endsOn,
-          event.place ?? null,
-          event.agendaUrl ?? null,
-          JSON.stringify(event.recordings),
-        ],
+        'INSERT INTO events (title, starts_on, ends_on, place, agenda_url) VALUES ($1, $2, $3, $4, $5)',
+        [event.title, event.startsOn, event.endsOn, event.place ?? null, event.agendaUrl ?? null],
       )
     }
     await client.query('COMMIT')

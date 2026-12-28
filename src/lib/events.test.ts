@@ -8,10 +8,6 @@ const WORKSHOP: EventSync = {
   endsOn: '2026-10-21',
   place: 'Sofia',
   agendaUrl: 'https://example.com/agenda',
-  recordings: [
-    { label: '16 Oct', url: 'https://example.com/rec/1' },
-    { label: '17 Oct · Part 1', url: 'https://example.com/rec/2' },
-  ],
 }
 
 beforeEach(async () => {
@@ -22,7 +18,7 @@ afterAll(async () => {
   await pool.end()
 })
 
-test('syncs an event and reads it back with its dates as plain days and recordings in file order', async () => {
+test('syncs an event and reads it back with its dates as plain days', async () => {
   expect(await syncEvents([WORKSHOP])).toBe(1)
 
   const events = await listEvents()
@@ -32,7 +28,7 @@ test('syncs an event and reads it back with its dates as plain days and recordin
 
 test('a sync fully replaces the previous set', async () => {
   await syncEvents([WORKSHOP])
-  await syncEvents([{ title: 'Meetup', startsOn: '2026-12-01', endsOn: '2026-12-01', recordings: [] }])
+  await syncEvents([{ title: 'Meetup', startsOn: '2026-12-01', endsOn: '2026-12-01' }])
 
   const events = await listEvents()
   expect(events.map((event) => event.title)).toEqual(['Meetup'])
@@ -42,8 +38,8 @@ test('a sync fully replaces the previous set', async () => {
 
 test('lists the newest event first', async () => {
   await syncEvents([
-    { title: 'Older', startsOn: '2026-03-01', endsOn: '2026-03-02', recordings: [] },
-    { title: 'Newer', startsOn: '2026-10-16', endsOn: '2026-10-21', recordings: [] },
+    { title: 'Older', startsOn: '2026-03-01', endsOn: '2026-03-02' },
+    { title: 'Newer', startsOn: '2026-10-16', endsOn: '2026-10-21' },
   ])
 
   expect((await listEvents()).map((event) => event.title)).toEqual(['Newer', 'Older'])

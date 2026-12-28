@@ -10,7 +10,6 @@ import { anyMembershipSummary } from '@/lib/track-members'
 import { listTracks } from '@/lib/tracks'
 import { noticeKind, noticeMessage, REAUTH_REQUIRED_MESSAGE, type Notice } from './auth/notice'
 import { READY_COURSE_COUNT } from './courses-data'
-import { EventsSection } from './events-section'
 import { GitLabLinkWarning } from './gitlab-link-warning'
 import { SearchMark } from './marks'
 import { OnboardingChecklist, type ChecklistItemData } from './onboarding-checklist'
@@ -109,8 +108,8 @@ export default async function Page({ searchParams }: PageProps) {
   // own "counts as Contributor" convention (confirmed, or revoke_pending —
   // access not pulled yet; same check as layout.tsx's badge). A Stranger —
   // anyone who has merely signed in with GitHub, `draft` — still gets Home,
-  // so the gate is here and not the sign-in above; and events aren't even
-  // queried for them, so their recording links never reach a Stranger's page.
+  // so the gate is here and not the sign-in above: a Stranger gets no Events
+  // tile, and /events itself applies the same check (IDEA-174).
   const isConfirmed = existing.status === 'confirmed' || existing.status === 'revoke_pending'
 
   // IDEA-170 — the "link your GitLab" warning, for every contributor who
@@ -150,6 +149,8 @@ export default async function Page({ searchParams }: PageProps) {
     // IDEA-076 — counts only enrollable courses (a real link), not the
     // "Coming Soon" ones — see courses-data.ts's READY_COURSE_COUNT.
     { label: 'Courses', href: '/courses', stat: `${READY_COURSE_COUNT} ${READY_COURSE_COUNT === 1 ? 'course' : 'courses'}` },
+    // IDEA-174 — confirmed contributors only, see isConfirmed above.
+    ...(isConfirmed ? [{ label: 'Events', href: '/events', stat: `${events.length} ${events.length === 1 ? 'event' : 'events'}` }] : []),
   ]
 
   return (
@@ -167,7 +168,6 @@ export default async function Page({ searchParams }: PageProps) {
           </Link>
         ))}
       </div>
-      <EventsSection events={events} today={new Date().toISOString().slice(0, 10)} />
     </>
   )
 }
