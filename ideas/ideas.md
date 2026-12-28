@@ -2181,7 +2181,7 @@ Result: PR #280 — merged as 4a9e35e, deployed. The banner reads "Workshop in I
 Task: https://github.com/cfabric/fabric-pass/issues/279
 By: vzhuman · 2026-12-05
 
-## [TAKEN] [vzhuman] IDEA-174 — Events tile and page, with Workshop #3; Istanbul banner removed
+## [DONE] [vzhuman] IDEA-174 — Events tile and page, with Workshop #3; Istanbul banner removed
 
 Idea:
 The Istanbul workshop is over: take down the IDEA-172 banner and list it as Workshop #3 next to Workshop #2. Events move off Home into a tile like Numbers and Courses, opening an Events page with one tile per workshop.
@@ -2192,5 +2192,6 @@ No page shows the workshop banner. Home has an Events tile leading to /events, w
 Notes:
 Event data stays in cf-internal's `pass/artifact-links.yaml`; Workshop #3 is added and Workshop #2's recording links are removed there. Events stay visible to confirmed contributors only, as in IDEA-165.
 
+Result: PR #282 — merged as 491b289, deployed; event data in cf-internal PR #32, merged as e90af30 and synced to production: 2 events, 0 skipped. The `events.recordings` column is left in place, unused.
 Task: https://github.com/cfabric/fabric-pass/issues/281
 By: vzhuman · 2026-12-28
